@@ -1,0 +1,9 @@
+# 1. File executable hasil kompilasi Go dari modul tubes-aka di Windows
+tubes-aka.exe
+*.exe
+
+# 2. File cache/thumbnail otomatis Windows di folder proyek
+Thumbs.db
+
+# 3. Konfigurasi lokal VS Code agar tidak bentrok antar laptop anggota
+.vscode/
