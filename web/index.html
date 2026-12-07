@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <title>Tugas Besar AKA - Faktorial Round-Robin FIFA</title>
+  <!-- Library Chart.js untuk menampilkan grafik -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background-color: #f2f2f2;
+      margin: 20px;
+    }
+    .container {
+      max-width: 850px;
+      margin: auto;
+      background-color: white;
+      padding: 20px;
+      border: 1px solid #cccccc;
+    }
+    h2, h3 {
+      margin-top: 0;
+    }
+    .form-group {
+      margin-bottom: 12px;
+    }
+    label {
+      display: block;
+      margin-bottom: 4px;
+      font-weight: bold;
+    }
+    input[type="number"], select {
+      width: 100%;
+      padding: 6px;
+      box-sizing: border-box;
+    }
+    button {
+      padding: 8px 14px;
+      background-color: #007bff;
+      color: white;
+      border: none;
+      cursor: pointer;
+    }
+    button:hover {
+      background-color: #0056b3;
+    }
+    .btn-reset {
+      background-color: #6c757d;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 10px;
+    }
+    th, td {
+      border: 1px solid #999999;
+      padding: 8px;
+      text-align: left;
+    }
+    th {
+      background-color: #e9ecef;
+    }
+    .section {
+      margin-top: 25px;
+      padding-top: 15px;
+      border-top: 1px solid #dddddd;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Fitur 1: Antarmuka Utama -->
+  <div class="container">
+    <h2>Perbandingan Algoritma Iteratif & Rekursif (Faktorial)</h2>
+    <p>Studi Kasus: Menghitung kemungkinan susunan jadwal pertandingan round-robin tim FIFA.</p>
+
+    <!-- Fitur 3: Input Size -->
+    <div class="form-group">
+      <label for="inputN">Masukkan Jumlah Tim (n):</label>
+      <input type="number" id="inputN" value="10" min="1" max="10000">
+    </div>
+
+    <!-- Fitur 2: Pilihan Metode Iteratif / Rekursif -->
+    <div class="form-group">
+      <label for="pilihMetode">Pilih Algoritma:</label>
+      <select id="pilihMetode">
+        <option value="both">Iteratif dan Rekursif</option>
+        <option value="iterative">Iteratif Saja</option>
+        <option value="recursive">Rekursif Saja</option>
+      </select>
+    </div>
+
+    <div class="form-group">
+      <input type="checkbox" id="modeSimulasi" checked>
+      <span>Gunakan data dummy (hilangkan centang jika server Go sudah jalan)</span>
+    </div>
+
+    <button onclick="jalankanProgram()">Hitung Running Time</button>
+    <button class="btn-reset" onclick="resetData()">Reset Data</button>
+
+    <!-- Fitur 5: Visualisasi Grafik Running Time -->
+    <div class="section">
+      <h3>Grafik Perbandingan Running Time</h3>
+      <canvas id="grafikWaktu"></canvas>
+    </div>
+
+    <!-- Fitur 4: Tabel Hasil Running Time -->
+    <div class="section">
+      <h3>Tabel Hasil Pengujian</h3>
+      <table>
+        <thead>
+          <tr>
+            <th>Jumlah Tim (n)</th>
+            <th>Waktu Iteratif (ns)</th>
+            <th>Waktu Rekursif (ns)</th>
+            <th>Jumlah Digit</th>
+            <th>Preview Hasil (n!)</th>
+          </tr>
+        </thead>
+        <tbody id="isiTabel">
+          <!-- Hasil perhitungan akan muncul di sini -->
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <script>
+    // Menyimpan daftar hasil pengujian untuk tabel dan grafik
+    var daftarHasil = [];
+
+    // Inisialisasi grafik garis dari Chart.js
+    var ctx = document.getElementById('grafikWaktu').getContext('2d');
+    var myChart = new Chart(ctx, {
+      type: 'line',
+      data: {
+        labels: [],
+        datasets: [
+          {
+            label: 'Iteratif (ns)',
+            data: [],
+            borderColor: 'blue',
+            fill: false,
+            spanGaps: true
+          },
+          {
+            label: 'Rekursif (ns)',
+            data: [],
+            borderColor: 'red',
+            fill: false,
+            spanGaps: true
+          }
+        ]
+      },
+      options: {
+        scales: {
+          x: {
+            title: { display: true, text: 'Ukuran Input (n)' }
+          },
+          y: {
+            title: { display: true, text: 'Running Time (nanodetik)' },
+            beginAtZero: true
+          }
+        }
+      }
+    });
+
+    function jalankanProgram() {
+      var n = parseInt(document.getElementById('inputN').value);
+      var metode = document.getElementById('pilihMetode').value;
+      var pakaiSimulasi = document.getElementById('modeSimulasi').checked;
+
+      if (isNaN(n) || n < 1) {
+        alert("Masukkan nilai n minimal 1!");
+        return;
+      }
+
+      if (pakaiSimulasi) {
+        var dataDummy = buatDataDummy(n, metode);
+        simpanDanTampilkan(dataDummy);
+      } else {
+        // Mengambil data asli dari backend Go (localhost:8080)
+        var url = "http://localhost:8080/api/calculate?n=" + n + "&method=" + metode;
+        fetch(url)
+          .then(function(response) {
+            return response.json();
+          })
+          .then(function(data) {
+            simpanDanTampilkan(data);
+          })
+          .catch(function(error) {
+            alert("Gagal terhubung ke server Go. Pastikan main.go sudah dijalankan!");
+            console.log(error);
+          });
+      }
+    }
+
+    function buatDataDummy(n, metode) {
+      var waktuIter = Math.floor(n * 40 + Math.random() * 300);
+      var waktuRek = Math.floor(n * 120 + Math.random() * 800);
+      var perkiraanDigit = n * 2;
+
+      return {
+        n: n,
+        iterative: metode === "recursive" ? null : {
+          time_ns: waktuIter,
+          digit_count: perkiraanDigit,
+          result_preview: "Dummy_" + n + "!"
+        },
+        recursive: metode === "iterative" ? null : {
+          time_ns: waktuRek,
+          digit_count: perkiraanDigit,
+          result_preview: "Dummy_" + n + "!"
+        }
+      };
+    }
+
+    function simpanDanTampilkan(dataBaru) {
+      var ketemu = false;
+      for (var i = 0; i < daftarHasil.length; i++) {
+        if (daftarHasil[i].n === dataBaru.n) {
+          daftarHasil[i] = dataBaru;
+          ketemu = true;
+          break;
+        }
+      }
+      if (!ketemu) {
+        daftarHasil.push(dataBaru);
+      }
+
+      // Mengurutkan dari n terkecil ke terbesar agar garis grafik rapi
+      daftarHasil.sort(function(a, b) {
+        return a.n - b.n;
+      });
+
+      tampilkanKeTabel();
+      tampilkanKeGrafik();
+    }
+
+    function tampilkanKeTabel() {
+      var tbody = document.getElementById('isiTabel');
+      tbody.innerHTML = "";
+
+      for (var i = 0; i < daftarHasil.length; i++) {
+        var item = daftarHasil[i];
+        var teksIter = item.iterative ? item.iterative.time_ns : "-";
+        var teksRek = item.recursive ? item.recursive.time_ns : "-";
+        var info = item.iterative ? item.iterative : item.recursive;
+
+        var baris = "<tr>" +
+          "<td>" + item.n + "</td>" +
+          "<td>" + teksIter + "</td>" +
+          "<td>" + teksRek + "</td>" +
+          "<td>" + info.digit_count + "</td>" +
+          "<td>" + info.result_preview + "</td>" +
+          "</tr>";
+
+        tbody.innerHTML += baris;
+      }
+    }
+
+    function tampilkanKeGrafik() {
+      var labelN = [];
+      var dataIter = [];
+      var dataRek = [];
+
+      for (var i = 0; i < daftarHasil.length; i++) {
+        var item = daftarHasil[i];
+        labelN.push(item.n);
+        dataIter.push(item.iterative ? item.iterative.time_ns : null);
+        dataRek.push(item.recursive ? item.recursive.time_ns : null);
+      }
+
+      myChart.data.labels = labelN;
+      myChart.data.datasets[0].data = dataIter;
+      myChart.data.datasets[1].data = dataRek;
+      myChart.update();
+    }
+
+    function resetData() {
+      daftarHasil = [];
+      tampilkanKeTabel();
+      tampilkanKeGrafik();
+    }
+  </script>
+
+</body>
+</html>
