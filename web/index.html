@@ -2,80 +2,67 @@
 <html lang="id">
 <head>
   <meta charset="UTF-8">
-  <title>Tubes AKA - Faktorial Round-Robin FIFA</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Tubes AKA - Faktorial Round-Robin</title>
   <style>
     body {
       font-family: Arial, sans-serif;
       background-color: #f4f4f4;
       margin: 20px;
     }
+
     .container {
       max-width: 850px;
       margin: auto;
-      background-color: #ffffff;
+      background-color: white;
       padding: 20px;
-      border: 1px solid #cccccc;
+      border: 1px solid #ccc;
     }
-    h2, h3 {
-      margin-top: 0;
-    }
-    .subtitle {
-      color: #555555;
-      font-size: 14px;
-      margin-bottom: 18px;
-    }
-    .form-group {
-      margin-bottom: 12px;
-    }
+
     label {
       display: block;
-      margin-bottom: 4px;
       font-weight: bold;
-      font-size: 14px;
+      margin-top: 12px;
+      margin-bottom: 4px;
     }
-    input[type="number"], select {
+
+    input, select {
       width: 100%;
       padding: 7px;
       box-sizing: border-box;
-      border: 1px solid #aaaaaa;
     }
+
     button {
+      margin-top: 15px;
       padding: 8px 15px;
       background-color: #007bff;
-      color: #ffffff;
+      color: white;
       border: none;
       cursor: pointer;
-      font-size: 14px;
     }
-    .btn-reset {
-      background-color: #6c757d;
-      margin-left: 5px;
+
+    #btnReset {
+      background-color: gray;
     }
-    .section {
-      margin-top: 25px;
-      padding-top: 15px;
-      border-top: 1px solid #dddddd;
-    }
+
     .box-grafik {
       height: 220px;
-      border: 1px dashed #999999;
-      background-color: #fafafa;
-      text-align: center;
       line-height: 220px;
-      color: #666666;
-      font-size: 14px;
+      text-align: center;
+      border: 1px dashed #999;
+      color: #666;
     }
+
     table {
       width: 100%;
       border-collapse: collapse;
-      margin-top: 10px;
-      font-size: 14px;
     }
+
     th, td {
-      border: 1px solid #999999;
+      border: 1px solid #999;
       padding: 8px;
-      text-align: left;
     }
+
     th {
       background-color: #e9ecef;
     }
@@ -83,60 +70,50 @@
 </head>
 <body>
 
-  <!-- Fitur 1: Antarmuka Utama -->
+  <!-- Fitur 1: antarmuka utama -->
   <div class="container">
-    <h2>Perbandingan Algoritma Faktorial (Iteratif vs Rekursif)</h2>
-    <p class="subtitle">Studi Kasus: Menghitung kemungkinan susunan jadwal round-robin klub unik dari dataset FIFA23_official_data.csv.</p>
+    <h2>Perbandingan Faktorial Iteratif vs Rekursif</h2>
+    <p>Studi kasus: susunan jadwal round-robin klub dari dataset FIFA.</p>
 
-    <!-- Fitur 3: Input Size -->
-    <div class="form-group">
-      <label for="inputN">Jumlah Klub Unik / Ukuran Input (n):</label>
-      <input type="number" id="inputN" value="10" min="1" max="10000">
-    </div>
+    <form>
+      <!-- Fitur 3: input size -->
+      <label for="daftarN">Ukuran Input (n), pisahkan dengan koma</label>
+      <input type="text" id="daftarN" value="1,10,20,50,100,500,1000,5000,10000">
 
-    <!-- Fitur 2: Pilihan Metode -->
-    <div class="form-group">
-      <label for="pilihMetode">Pilih Metode Algoritma:</label>
+      <!-- Fitur 2: pilih metode -->
+      <label for="pilihMetode">Metode</label>
       <select id="pilihMetode">
-        <option value="both">Keduanya (Iteratif dan Rekursif)</option>
-        <option value="iterative">Iteratif Saja</option>
-        <option value="recursive">Rekursif Saja</option>
+        <option value="both">Keduanya</option>
+        <option value="iterative">Iteratif</option>
+        <option value="recursive">Rekursif</option>
       </select>
-    </div>
 
-    <button type="button">Hitung Running Time</button>
-    <button type="button" class="btn-reset">Reset</button>
+      <button type="button" id="btnHitung">Hitung</button>
+      <button type="reset" id="btnReset">Reset</button>
+    </form>
 
-    <!-- Fitur 5: Area Visualisasi Grafik -->
-    <div class="section">
-      <h3>Grafik Perbandingan Running Time (Nanodetik)</h3>
-      <div class="box-grafik">
-        Area Visualisasi Grafik Running Time (Iteratif vs Rekursif)
-      </div>
-    </div>
+    <!-- Fitur 5: grafik -->
+    <h3>Grafik Running Time (nanodetik)</h3>
+    <div class="box-grafik">Area grafik</div>
 
-    <!-- Fitur 4: Tabel Hasil Perbandingan -->
-    <div class="section">
-      <h3>Tabel Hasil Pengujian</h3>
-      <table>
-        <thead>
-          <tr>
-            <th>Input (n)</th>
-            <th>Iteratif (ns)</th>
-            <th>Rekursif (ns)</th>
-            <th>Jumlah Digit (n!)</th>
-            <th>Preview Hasil</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr>
-            <td colspan="5" style="text-align: center; color: #666666;">
-              Belum ada data pengujian (menunggu integrasi endpoint backend Go)
-            </td>
-          </tr>
-        </tbody>
-      </table>
-    </div>
+    <!-- Fitur 4: tabel hasil -->
+    <h3>Tabel Hasil Pengujian</h3>
+    <table>
+      <thead>
+        <tr>
+          <th>n</th>
+          <th>Iteratif (ns)</th>
+          <th>Rekursif (ns)</th>
+          <th>Jumlah Digit (n!)</th>
+          <th>Preview Hasil</th>
+        </tr>
+      </thead>
+      <tbody id="hasil">
+        <tr>
+          <td colspan="5">Belum ada data</td>
+        </tr>
+      </tbody>
+    </table>
   </div>
 
 </body>
