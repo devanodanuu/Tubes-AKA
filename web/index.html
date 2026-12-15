@@ -1,120 +1,129 @@
 <!DOCTYPE html>
 <html lang="id">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Tubes AKA - Faktorial Round-Robin</title>
-  <style>
-    body {
-      font-family: Arial, sans-serif;
-      background-color: #f4f4f4;
-      margin: 20px;
-    }
-
-    .container {
-      max-width: 850px;
-      margin: auto;
-      background-color: white;
-      padding: 20px;
-      border: 1px solid #ccc;
-    }
-
-    label {
-      display: block;
-      font-weight: bold;
-      margin-top: 12px;
-      margin-bottom: 4px;
-    }
-
-    input, select {
-      width: 100%;
-      padding: 7px;
-      box-sizing: border-box;
-    }
-
-    button {
-      margin-top: 15px;
-      padding: 8px 15px;
-      background-color: #007bff;
-      color: white;
-      border: none;
-      cursor: pointer;
-    }
-
-    #btnReset {
-      background-color: gray;
-    }
-
-    .box-grafik {
-      height: 220px;
-      line-height: 220px;
-      text-align: center;
-      border: 1px dashed #999;
-      color: #666;
-    }
-
-    table {
-      width: 100%;
-      border-collapse: collapse;
-    }
-
-    th, td {
-      border: 1px solid #999;
-      padding: 8px;
-    }
-
-    th {
-      background-color: #e9ecef;
-    }
-  </style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Analisis Kompleksitas Algoritma — Faktorial Round-Robin FIFA</title>
+  <link rel="stylesheet" href="style.css" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 </head>
 <body>
-
-  <!-- Fitur 1: antarmuka utama -->
   <div class="container">
-    <h2>Perbandingan Faktorial Iteratif vs Rekursif</h2>
-    <p>Studi kasus: susunan jadwal round-robin klub dari dataset FIFA.</p>
+    <!-- Header Utama -->
+    <header class="hero-card">
+      <div class="hero-badge">Tugas Besar AKA • Kompleksitas Waktu O(n)</div>
+      <h1>Simulasi Faktorial Jadwal Round-Robin Tim FIFA</h1>
+      <p class="subtitle">
+        Perbandingan efisiensi empiris algoritma <strong>Iteratif</strong> vs <strong>Rekursif</strong> 
+        menggunakan dataset <code>FIFA23_official_data.csv</code> (926 klub unik).
+      </p>
+    </header>
 
-    <form>
-      <!-- Fitur 3: input size -->
-      <label for="daftarN">Ukuran Input (n), pisahkan dengan koma</label>
-      <input type="text" id="daftarN" value="1,10,20,50,100,500,1000,5000,10000">
+    <!-- Panel Kontrol (Fitur 1, 2, 3) -->
+    <section class="card">
+      <div class="section-header">
+        <h2>Konfigurasi Pengujian</h2>
+        <span id="statusBadge" class="status-pill">Siap Diuji</span>
+      </div>
 
-      <!-- Fitur 2: pilih metode -->
-      <label for="pilihMetode">Metode</label>
-      <select id="pilihMetode">
-        <option value="both">Keduanya</option>
-        <option value="iterative">Iteratif</option>
-        <option value="recursive">Rekursif</option>
-      </select>
+      <div class="controls">
+        <div class="field">
+          <label for="inputN">Jumlah Tim / Input Size (n)</label>
+          <input type="number" id="inputN" value="10" min="0" max="10000" placeholder="0 - 10000" />
+        </div>
 
-      <button type="button" id="btnHitung">Hitung</button>
-      <button type="reset" id="btnReset">Reset</button>
-    </form>
+        <div class="field">
+          <label for="method">Pilih Metode Algoritma</label>
+          <select id="method">
+            <option value="both">Keduanya (Perbandingan)</option>
+            <option value="iterative">Iteratif Saja</option>
+            <option value="recursive">Rekursif Saja</option>
+          </select>
+        </div>
 
-    <!-- Fitur 5: grafik -->
-    <h3>Grafik Running Time (nanodetik)</h3>
-    <div class="box-grafik">Area grafik</div>
+        <div class="field">
+          <label for="runs">Pengulangan Rata-Rata</label>
+          <select id="runs">
+            <option value="1">1x (Tunggal)</option>
+            <option value="10" selected>10x Rata-Rata (Direkomendasikan)</option>
+            <option value="25">25x Rata-Rata</option>
+            <option value="50">50x Rata-Rata</option>
+          </select>
+        </div>
+      </div>
 
-    <!-- Fitur 4: tabel hasil -->
-    <h3>Tabel Hasil Pengujian</h3>
-    <table>
-      <thead>
-        <tr>
-          <th>n</th>
-          <th>Iteratif (ns)</th>
-          <th>Rekursif (ns)</th>
-          <th>Jumlah Digit (n!)</th>
-          <th>Preview Hasil</th>
-        </tr>
-      </thead>
-      <tbody id="hasil">
-        <tr>
-          <td colspan="5">Belum ada data</td>
-        </tr>
-      </tbody>
-    </table>
+      <div class="button-group">
+        <button id="btnRun" class="btn-primary" onclick="runSingle()">Hitung & Uji</button>
+        <button id="btnBatch" class="btn-outline" onclick="runBatch()">Uji Otomatis (12 Titik Fase 4)</button>
+        <button id="btnExport" class="btn-outline" onclick="exportCSV()">Unduh Tabel (.CSV)</button>
+        <button id="btnReset" class="btn-danger" onclick="resetData()">Reset</button>
+      </div>
+
+      <div id="errorMsg" class="error-box"></div>
+
+      <!-- Informasi Tim FIFA & Hasil Faktorial -->
+      <div id="teamInfo" class="result-summary" style="display: none;">
+        <div class="summary-grid">
+          <div class="stat-box">
+            <span class="stat-label">Skala Turnamen</span>
+            <strong class="stat-value"><span id="teamCount">0</span> Tim</strong>
+          </div>
+          <div class="stat-box">
+            <span class="stat-label">Total Digit (<span id="factLabel">0!</span>)</span>
+            <strong class="stat-value"><span id="digitCount">0</span> Digit</strong>
+          </div>
+          <div class="stat-box stat-wide">
+            <span class="stat-label">Kemungkinan Susunan Slot Jadwal (n!)</span>
+            <code id="factPreview" class="fact-code">-</code>
+          </div>
+        </div>
+
+        <div class="teams-wrapper">
+          <label>Sampel Entitas Tim dari Dataset FIFA:</label>
+          <div id="teamBadges" class="badge-list"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Visualisasi Grafik (Fitur 5) -->
+    <section class="card">
+      <div class="section-header">
+        <h2>Grafik Perbandingan Running Time (Nanodetik)</h2>
+        <span class="hint-text">Sumbu X: Ukuran Masukan (n) • Sumbu Y: Waktu Eksekusi (ns)</span>
+      </div>
+      <div class="chart-container">
+        <canvas id="runtimeChart"></canvas>
+      </div>
+    </section>
+
+    <!-- Tabel Hasil Perbandingan (Fitur 4) -->
+    <section class="card">
+      <div class="section-header">
+        <h2>Tabel Hasil Pengujian Empiris</h2>
+        <span class="hint-text">Otomatis terurut berdasarkan ukuran n</span>
+      </div>
+      <div class="table-responsive">
+        <table>
+          <thead>
+            <tr>
+              <th>Input Size (n)</th>
+              <th>Operasi Dasar</th>
+              <th>Iteratif (ns)</th>
+              <th>Rekursif (ns)</th>
+              <th>Rasio (Rek / Iter)</th>
+              <th>Jumlah Digit (n!)</th>
+            </tr>
+          </thead>
+          <tbody id="resultTableBody">
+            <tr class="empty-row">
+              <td colspan="6">Belum ada data pengujian. Klik <strong>Hitung & Uji</strong> atau <strong>Uji Otomatis</strong> untuk memulai.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
   </div>
 
+  <script src="fase2.js"></script>
 </body>
 </html>
