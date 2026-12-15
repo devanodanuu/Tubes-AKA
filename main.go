@@ -124,29 +124,34 @@ func calculateHandler(w http.ResponseWriter, r *http.Request) {
 	var iterMetrics, recMetrics AlgoMetrics
 	var finalResult *big.Int
 
-	if method == "iterative" || method == "both" {
-		start := time.Now()
-		res := factorialIterative(n)
-		elapsed := time.Since(start).Nanoseconds()
-
-		iterMetrics = AlgoMetrics{
-			Executed:        true,
-			TimeNs:          elapsed,
-			BasicOperations: n,
+	runs := int64(1)
+	if rStr := r.URL.Query().Get("runs"); rStr != "" {
+		if parsedRuns, err := strconv.ParseInt(rStr, 10, 64); err == nil && parsedRuns >= 1 && parsedRuns <= 100 {
+			runs = parsedRuns
 		}
+	}
+
+	if method == "iterative" || method == "both" {
+		_ = factorialIterative(n) // 1x warm-up di luar timer
+		start := time.Now()
+		var res *big.Int
+		for r := int64(0); r < runs; r++ {
+			res = factorialIterative(n)
+		}
+		elapsed := time.Since(start).Nanoseconds() / runs
+		iterMetrics = AlgoMetrics{Executed: true, TimeNs: elapsed, BasicOperations: n}
 		finalResult = res
 	}
 
 	if method == "recursive" || method == "both" {
+		_ = factorialRecursive(n) // 1x warm-up di luar timer
 		start := time.Now()
-		res := factorialRecursive(n)
-		elapsed := time.Since(start).Nanoseconds()
-
-		recMetrics = AlgoMetrics{
-			Executed:        true,
-			TimeNs:          elapsed,
-			BasicOperations: n,
+		var res *big.Int
+		for r := int64(0); r < runs; r++ {
+			res = factorialRecursive(n)
 		}
+		elapsed := time.Since(start).Nanoseconds() / runs
+		recMetrics = AlgoMetrics{Executed: true, TimeNs: elapsed, BasicOperations: n}
 		finalResult = res
 	}
 
